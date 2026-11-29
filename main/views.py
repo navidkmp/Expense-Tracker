@@ -1,56 +1,66 @@
+import datetime
 from django.db.models import Sum
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from . import forms
 from .models import Expense
-import datetime
+
+
+def get_key(request):
+    if not request.session.session_key:
+        request.session.create()
+    return request.session.session_key
+
 
 def index(request):
+    key = get_key(request)
+
     if request.method == 'POST':
-        expense = forms.ExpenseForm(request.POST)
-        if expense.is_valid():
+        form = forms.ExpenseForm(request.POST)
+        if form.is_valid():
+            expense = form.save(commit=False)
+            expense.session_key = key
             expense.save()
-    # GET REQUEST
-    expenses = Expense.objects.all()
-    total_expenses = expenses.aggregate(Sum('amount'))['amount__sum']
-    expense_form = forms.ExpenseForm()
+        return redirect('/')
 
-    # LOGIC TO CALCULATE 365 DAYS EXPENSES
-    last_year = datetime.date.today() - datetime.timedelta(days=365)
-    data = Expense.objects.filter(date__gt=last_year)
-    yearly_sum = data.aggregate(Sum('amount'))['amount__sum']
+    mine = Expense.objects.filter(session_key=key)
+    today = datetime.date.today()
 
-    # MONTHLY sum
-    last_month = datetime.date.today() - datetime.timedelta(days=30)
-    data = Expense.objects.filter(date__gt=last_month)
-    monthly_sum = data.aggregate(Sum('amount'))['amount__sum']
+    total_expenses = mine.aggregate(Sum('amount'))['amount__sum']
+    yearly_sum = mine.filter(date__gt=today - datetime.timedelta(days=365)).aggregate(Sum('amount'))['amount__sum']
+    monthly_sum = mine.filter(date__gt=today - datetime.timedelta(days=30)).aggregate(Sum('amount'))['amount__sum']
+    weekly_sum = mine.filter(date__gt=today - datetime.timedelta(days=7)).aggregate(Sum('amount'))['amount__sum']
+    daily_sum = mine.values('date').order_by('date').annotate(sum=Sum('amount'))
+    categorical_sums = mine.values('category').annotate(sum=Sum('amount'))
 
-    #weekly sum
-    last_week = datetime.date.today() - datetime.timedelta(days=7)
-    data = Expense.objects.filter(date__gt=last_week)
-    weekly_sum = data.aggregate(Sum('amount'))['amount__sum']
-
-    # daily sum
-    daily_sum = Expense.objects.filter().values('date').order_by('date').annotate(sum=Sum('amount'))
-
-    # sums per category
-    categorical_sums = Expense.objects.filter().values('category').annotate(sum=Sum('amount'))
-
-    return render(request,'main/index.html', {'expense_form': expense_form, 'expenses': expenses, 'total_expenses': total_expenses, 'yearly_sum': yearly_sum, 'monthly_sum': monthly_sum, 'weekly_sum': weekly_sum, 'daily_sum': daily_sum, 'categorical_sums': categorical_sums})
+    return render(request, 'main/index.html', {
+        'expense_form': forms.ExpenseForm(),
+        'expenses': mine,
+        'total_expenses': total_expenses,
+        'yearly_sum': yearly_sum,
+        'monthly_sum': monthly_sum,
+        'weekly_sum': weekly_sum,
+        'daily_sum': daily_sum,
+        'categorical_sums': categorical_sums,
+    })
 
 
-def edit(request,id):
-    expense = Expense.objects.get(id=id)
-    expense_form = forms.ExpenseForm(instance=expense)
+def edit(request, id):
+    key = get_key(request)
+    expense = get_object_or_404(Expense, id=id, session_key=key)
+
     if request.method == 'POST':
         form = forms.ExpenseForm(request.POST, instance=expense)
         if form.is_valid():
             form.save()
             return redirect('/')
-    return render(request,'main/edit.html',{'expense_form': expense_form})
+    else:
+        form = forms.ExpenseForm(instance=expense)
+
+    return render(request, 'main/edit.html', {'expense_form': form})
 
 
-def delete(request,id):
+def delete(request, id):
+    key = get_key(request)
     if request.method == 'POST':
-        expense = Expense.objects.get(id=id)
-        expense.delete()
+        get_object_or_404(Expense, id=id, session_key=key).delete()
     return redirect('/')
