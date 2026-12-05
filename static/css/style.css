@@ -205,3 +205,17 @@ canvas {
   button { width: 100%; }
   td form button, td a { width: auto; }
 }
+
+.footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    font-size: 13px;
+    color: #888;
+    border-top: 1px solid #e5e5e5;
+}
+
+.footer strong {
+    color: #6366f1;
+    font-weight: 600;
+}
