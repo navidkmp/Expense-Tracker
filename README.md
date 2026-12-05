@@ -1,3 +1,10 @@
+## Project Review
+
+  ![Home page](screenshots/Expense-Tracker.webp)
+  ![Home page](screenshots/Expense-Tracker1.webp)
+
+---
+
 # Expense Tracker
 
 A Django-based expense tracking application that helps users manage, monitor, and analyze their daily expenses through a simple and intuitive dashboard.
