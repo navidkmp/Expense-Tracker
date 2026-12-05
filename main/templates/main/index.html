@@ -21,14 +21,14 @@
         <button type="submit">add</button>
     </form>
     <div>
-        <h1>expenses</h1>
+        <h1>EXPENSES</h1>
         <table>
             <thead>
             <tr>
-                <th>date</th>
-                <th>name</th>
-                <th>category</th>
-                <th>price</th>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
             </tr>
             </thead>
             <tbody>
@@ -39,12 +39,12 @@
                     <td>{{ expense.category }}</td>
                     <td>{{ expense.amount | intcomma }}</td>
                     <td>
-                        <a href="{% url 'main:edit' expense.id %}">modify</a>
+                        <a href="{% url 'main:edit' expense.id %}">Modify</a>
                     </td>
                     <td>
                         <form method="post" action={% url 'main:delete' expense.id %}>
                             {% csrf_token %}
-                            <button type="submit">delete</button>
+                            <button type="submit">Delete</button>
                         </form>
                     </td>
                 </tr>
@@ -52,17 +52,17 @@
             <tr>
                 <td></td>
                 <td></td>
-                <td>total</td>
+                <td>Total</td>
                 <td>{{ total_expenses | intcomma }}</td>
             </tr>
             </tbody>
         </table>
-        <h2>Daily sums</h2>
+        <h2>Daily Sums</h2>
         <table id="daily-sums">
             <thead>
             <tr>
                 <th>Date</th>
-                <th>total sales</th>
+                <th>Total Sales</th>
             </tr>
             </thead>
             <tbody>
@@ -74,12 +74,12 @@
             {% endfor %}
             </tbody>
         </table>
-        <h2>category sums</h2>
+        <h2>Category Sums</h2>
         <table id="cat-table">
             <thead>
             <tr>
-                <th>category</th>
-                <th>total sales</th>
+                <th>Category</th>
+                <th>Total Sales</th>
             </tr>
             </thead>
             <tbody>
