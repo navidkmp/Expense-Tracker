@@ -35,13 +35,13 @@ A Django-based expense tracking application that helps users manage, monitor, an
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/navidkmp/expense-tracker.git
+git clone https://github.com/navidkmp/Expense-Tracker.git
 ```
 
 2. Navigate to the project directory:
 
 ```bash
-cd expense-tracker
+cd Expense-Tracker
 ```
 
 3. Create a virtual environment:
